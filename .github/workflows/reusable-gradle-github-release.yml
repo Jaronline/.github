@@ -82,13 +82,8 @@ jobs:
           gradle-version: ${{ inputs.gradle-version }}
       - name: Get release notes
         run: ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.release-notes-task }}
-      - name: Create prerelease
-        if: inputs.prerelease == 'true'
-        run: gh release create ${{ inputs.release-tag }} --latest --notes-file release-notes.md --verify-tag --prerelease
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
       - name: Create release
-        if: inputs.prerelease == 'false'
-        run: gh release create ${{ inputs.release-tag }} --latest --notes-file release-notes.md --verify-tag
+        run: gh release create ${{ inputs.release-tag }} --latest --notes-file release-notes.md --verify-tag ${{ env.EXTRA_RELEASE_OPTIONS }}
         env:
+          EXTRA_RELEASE_OPTIONS: ${{ inputs.prerelease == 'true' && '--prerelease' || '' }}
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
