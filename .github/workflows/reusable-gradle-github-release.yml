@@ -1,0 +1,93 @@
+name: Create Release
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        description: 'The version of Java to use (e.g., "25", "21", "17").'
+        required: false
+        default: '25'
+        type: string
+      java-distribution:
+        description: 'The distribution of Java to use (e.g., "temurin", "zulu").'
+        required: false
+        default: 'temurin'
+        type: string
+      gradle-version:
+        description: 'The version of Gradle to set up (e.g., "7.5", "wrapper").'
+        required: false
+        default: 'wrapper'
+        type: string
+      operating-system:
+        description: The operating system to use (default `ubuntu-latest`)
+        required: false
+        default: ubuntu-latest
+        type: string
+      timeout-minutes:
+        description: The maximum number of minutes to let a job run before GitHub automatically cancels it.
+        required: false
+        default: 60
+        type: number
+      release-version:
+        description: The version to release
+        required: true
+        type: string
+      release-tag:
+        description: The tag to use for the release
+        required: true
+        type: string
+      release-notes-task:
+        description: The Gradle task to use to generate the release notes file
+        required: false
+        default: ':getChangelog --no-header --no-empty-sections --project-version=${{ inputs.release-version }} --output-file=release-notes.md'
+        type: string
+      release-notes-file:
+        description: The name of the release notes file to use
+        required: false
+        default: 'release-notes.md'
+        type: string
+      prerelease:
+        description: Whether to create a prerelease instead of a release
+        required: false
+        default: false
+        type: boolean
+    secrets:
+      GH_TOKEN:
+        description: The token to use to authenticate to GitHub
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: ${{ inputs.operating-system }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+      - name: Setup Gradle
+        uses: Jaronline/.github/actions/setup-gradle@main
+        with:
+          java-version: ${{ inputs.java-version }}
+          java-distribution: ${{ inputs.java-distribution }}
+          gradle-version: ${{ inputs.gradle-version }}
+      - name: Get release notes
+        if: inputs.gradle-version == 'wrapper'
+        run: ./gradlew ${{ inputs.release-notes-task }}
+      - name: Get release notes
+        if: inputs.gradle-version != 'wrapper'
+        run: gradle ${{ inputs.release-notes-task }}
+      - name: Create prerelease
+        if: inputs.prerelease == 'true'
+        run: gh release create ${{ inputs.release-tag }} --latest --notes-file release-notes.md --verify-tag --prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      - name: Create release
+        if: inputs.prerelease == 'false'
+        run: gh release create ${{ inputs.release-tag }} --latest --notes-file release-notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}

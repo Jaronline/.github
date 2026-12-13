@@ -10,6 +10,9 @@ workflows:
         - 'jaronline/.github@main'
     '.github/workflows/reusable-gradle-assemble.yml': []
     '.github/workflows/reusable-gradle-check.yml': []
+    '.github/workflows/reusable-gradle-github-release.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'jaronline/.github@main'
     '.github/workflows/reusable-gradle-job.yml':
         - 'actions/checkout@v7.0.1'
         - 'jaronline/.github@main'
@@ -63,7 +66,7 @@ dependencies:
         repo_id: 743626948
     'jaronline/.github@main':
         ref: 'main'
-        commit: 'sha1-fc96640e7217d976dbc0e362aa97ce62a15dbc9a'
+        commit: 'sha1-a736c211017893ae97d38a0dad320c8dfc75b567'
         owner_id: 102665500
         repo_id: 479295239
         uses:
