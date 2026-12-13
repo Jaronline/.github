@@ -33,6 +33,11 @@ on:
         required: false
         default: ubuntu-latest
         type: string
+      timeout-minutes:
+        description: The maximum number of minutes to let a job run before GitHub automatically cancels it.
+        required: false
+        default: 10
+        type: number
       task-names:
         description: The names of the gradle tasks to run (including options and flags)
         required: true
@@ -52,6 +57,7 @@ jobs:
   run-job:
     name: Run Gradle job
     runs-on: ${{ inputs.operating-system }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
