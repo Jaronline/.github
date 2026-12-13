@@ -1,0 +1,20 @@
+inputs:
+  gradle-version:
+    description: 'The version of Gradle being used.'
+    required: true
+outputs:
+  executable:
+    description: 'The determined Gradle executable (./gradlew or gradle).'
+    value: ${{ steps.executable.outputs.executable }}
+
+name: Gradle Executable
+description: Determine what gradle executable to use based on the gradle version being used
+runs:
+  using: composite
+  steps:
+  - id: executable
+    shell: bash
+    run: |
+      echo executable="${{ env.GRADLE_EXEC }}" >> "$GITHUB_OUTPUT"
+    env:
+      GRADLE_EXEC: ${{ inputs.gradle-version == 'wrapper' && './gradlew' || 'gradle' }}
