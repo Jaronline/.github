@@ -5,6 +5,9 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml': []
     '.github/workflows/labelsync.yml': []
+    '.github/workflows/reusable-gradle-job.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'jaronline/.github@main'
     '.github/workflows/reusable-labelsync.yml':
         - 'actions/checkout@v4.2.2'
         - 'compairifuel/.github@V1.1.0-5'
@@ -16,8 +19,31 @@ dependencies:
         commit: 'sha1-11bd71901bbe5b1630ceea73d27597364c9af683'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/checkout@v7.0.1':
+        ref: 'v7.0.1'
+        commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
+        owner_id: 44036562
+        repo_id: 197814629
+    'actions/setup-java@v6':
+        ref: 'v6'
+        commit: 'sha1-d1374f8ac74474200d16ef8ecee22c7ae7a51880'
+        owner_id: 44036562
+        repo_id: 196057608
     'compairifuel/.github@V1.1.0-5':
         ref: 'V1.1.0-5'
         commit: 'sha1-c05ff467c376ced04699223c100c8cda4fbc81fe'
         owner_id: 130053673
         repo_id: 896455429
+    'gradle/actions@v6':
+        ref: 'v6'
+        commit: 'sha1-e8fca55a592a1b6a1217db26eec54c8faaf5aceb'
+        owner_id: 124156
+        repo_id: 743626948
+    'jaronline/.github@main':
+        ref: 'main'
+        commit: 'sha1-8158949072feef79c3aca5727071c02e18e89ad6'
+        owner_id: 102665500
+        repo_id: 479295239
+        uses:
+            - 'actions/setup-java@v6'
+            - 'gradle/actions@v6'
