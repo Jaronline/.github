@@ -1,0 +1,62 @@
+name: Run Gradle job
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        description: 'The version of Java to use (e.g., "25", "21", "17").'
+        required: false
+        default: '25'
+        type: string
+      java-distribution:
+        description: 'The distribution of Java to use (e.g., "temurin", "zulu").'
+        required: false
+        default: 'temurin'
+        type: string
+      gradle-version:
+        description: 'The version of Gradle to set up (e.g., "7.5", "wrapper").'
+        required: false
+        default: 'wrapper'
+        type: string
+      cache-read-only:
+        description: 'Whether to set Gradle cache to read-only mode.'
+        required: false
+        default: false
+        type: boolean
+      cache-disabled:
+        description: When 'true', all caching is disabled. No entries will be written to or read from the cache.
+        required: false
+        default: true
+        type: boolean
+      operating-system:
+        description: The operating system to use (default `ubuntu-latest`)
+        required: false
+        default: ubuntu-latest
+        type: string
+      task-names:
+        description: The names of the gradle tasks to run (including options and flags)
+        required: true
+        type: string
+
+
+jobs:
+  run-job:
+    name: Run Gradle job
+    runs-on: ${{ inputs.operating-system }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+      - name: Setup Gradle
+        uses: Jaronline/.github/actions/setup-gradle@main
+        with:
+          java-version: ${{ inputs.java-version }}
+          java-distribution: ${{ inputs.java-distribution }}
+          gradle-version: ${{ inputs.gradle-version }}
+          cache-read-only: ${{ inputs.cache-read-only }}
+          cache-disabled: ${{ inputs.cache-disabled }}
+      - name: Run job
+        if: inputs.gradle-version == 'wrapper'
+        run: ./gradlew ${{ inputs.task-names }}
+      - name: Run job
+        if: inputs.gradle-version != 'wrapper'
+        run: gradle ${{ inputs.task-names }}
