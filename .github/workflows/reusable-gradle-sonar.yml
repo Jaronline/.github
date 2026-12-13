@@ -1,0 +1,66 @@
+name: Sonar
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        description: 'The version of Java to use (e.g., "25", "21", "17").'
+        required: false
+        default: '25'
+        type: string
+      java-distribution:
+        description: 'The distribution of Java to use (e.g., "temurin", "zulu").'
+        required: false
+        default: 'temurin'
+        type: string
+      gradle-version:
+        description: 'The version of Gradle to set up (e.g., "7.5", "wrapper").'
+        required: false
+        default: 'wrapper'
+        type: string
+      coverage-report-tasks:
+        description: 'The Gradle tasks to run for test coverate'
+        required: false
+        default: 'jacocoTestReport'
+        type: string
+      sonar-options:
+        description: 'Additional options to configure for the Sonar scanner'
+        required: false
+        default: ''
+        type: string
+      operating-system:
+        description: The operating system to use (default `ubuntu-latest`)
+        required: false
+        default: ubuntu-latest
+        type: string
+
+jobs:
+  sonar:
+    name: Sonar
+    runs-on: ${{ inputs.operating-system }}
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.owner.login == 'Jaronline') && github.actor != 'dependabot[bot]'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Setup Gradle
+        uses: Jaronline/.github/actions/setup-gradle@main
+        with:
+          java-version: ${{ inputs.java-version }}
+          java-distribution: ${{ inputs.java-distribution }}
+          gradle-version: ${{ inputs.gradle-version }}
+      - name: Cache SonarQube packages
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+      - uses: SonarSource/sonarqube-auth-action@v1.2.0
+        id: auth
+      - name: Run analysis
+        if: inputs.gradle-version == 'wrapper'
+        run: ./gradlew ${{ inputs.coverage-report-tasks }} sonar ${{ inputs.sonar-options }}
+      - name: Run analysis
+        if: inputs.gradle-version != 'wrapper'
+        run: gradle ${{ inputs.coverage-report-tasks }} sonar ${{ inputs.sonar-options }}

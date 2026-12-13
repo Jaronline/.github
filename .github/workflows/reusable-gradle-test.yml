@@ -1,0 +1,52 @@
+name: Test
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        description: 'The version of Java to use (e.g., "25", "21", "17").'
+        required: false
+        default: '25'
+        type: string
+      java-distribution:
+        description: 'The distribution of Java to use (e.g., "temurin", "zulu").'
+        required: false
+        default: 'temurin'
+        type: string
+      gradle-version:
+        description: 'The version of Gradle to set up (e.g., "7.5", "wrapper").'
+        required: false
+        default: 'wrapper'
+        type: string
+      operating-system:
+        description: The operating system to use (default `ubuntu-latest`)
+        required: false
+        default: ubuntu-latest
+        type: string
+      test-suite:
+        description: The test suite to run
+        required: false
+        default: 'test'
+        type: string
+    secrets:
+      SIGNING_KEY_ID:
+        description: The key ID to use for signing publications
+        required: false
+      SIGNING_PASSWORD:
+        description: The password to use for signing publications
+        required: false
+      SIGNING_KEY:
+        description: The key to use for signing publications
+        required: false
+
+jobs:
+  test:
+    name: Test
+    uses: Jaronline/.github/.github/workflows/reusable-gradle-job.yml@main
+    with:
+      java-version: ${{ inputs.java-version }}
+      java-distribution: ${{ inputs.java-distribution }}
+      gradle-version: ${{ inputs.gradle-version }}
+      operating-system: ${{ inputs.operating-system }}
+      task-names: ${{ inputs.test-suite }}
+    secrets: inherit

@@ -37,7 +37,16 @@ on:
         description: The names of the gradle tasks to run (including options and flags)
         required: true
         type: string
-
+    secrets:
+      SIGNING_KEY_ID:
+        description: The key ID to use for signing publications
+        required: false
+      SIGNING_PASSWORD:
+        description: The password to use for signing publications
+        required: false
+      SIGNING_KEY:
+        description: The key to use for signing publications
+        required: false
 
 jobs:
   run-job:
@@ -57,6 +66,14 @@ jobs:
       - name: Run job
         if: inputs.gradle-version == 'wrapper'
         run: ./gradlew ${{ inputs.task-names }}
+        env:
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
       - name: Run job
         if: inputs.gradle-version != 'wrapper'
         run: gradle ${{ inputs.task-names }}
+        env:
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
