@@ -1,5 +1,3 @@
-name: Setup Gradle
-description: Setup Gradle environment and JDK for GitHub Actions
 inputs:
   java-version:
     description: 'The version of Java to set up (e.g., "21", "17", "11").'
@@ -22,9 +20,15 @@ inputs:
     required: false
     default: true
 
+name: Setup Gradle
+description: Setup Gradle environment and JDK for GitHub Actions. This action is deprecated, use Jaronline/.github/actions/setup-gradle instead.
 runs:
   using: composite
   steps:
+    - shell: bash
+      run: |
+        echo ::warning title=Deprecated::This action is deprecated, use Jaronline/.github/actions/setup-gradle instead.
+
     - name: Set up swap space
       if: runner.os == 'Linux'
       uses: pierotofy/set-swap-space@v1.0

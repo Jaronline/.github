@@ -1,0 +1,39 @@
+inputs:
+  java-version:
+    description: 'The version of Java to set up (e.g., "25", "21", "17").'
+    required: false
+    default: '25'
+  java-distribution:
+    description: 'The Java distribution to use (e.g., "temurin", "zulu").'
+    required: false
+    default: 'temurin'
+  gradle-version:
+    description: 'The version of Gradle to set up (e.g., "7.5", "wrapper").'
+    required: false
+    default: 'wrapper'
+  cache-read-only:
+    description: 'Whether to set Gradle cache to read-only mode.'
+    required: false
+    default: false
+  cache-disabled:
+    description: When 'true', all caching is disabled. No entries will be written to or read from the cache.
+    required: false
+    default: true
+
+name: Setup Gradle
+description: Setup Gradle environment and JDK for GitHub Actions
+runs:
+  using: composite
+  steps:
+    - name: Setup JDK ${{ inputs.java-distribution }}-${{ inputs.java-version }}
+      uses: actions/setup-java@v6
+      with:
+        java-version: ${{ inputs.java-version }}
+        distribution: ${{ inputs.java-distribution }}
+
+    - name: Setup Gradle ${{ inputs.gradle-version }}
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        gradle-version: ${{ inputs.gradle-version }}
+        cache-read-only: ${{ inputs.cache-read-only }}
+        cache-disabled: ${{ inputs.cache-disabled }}
