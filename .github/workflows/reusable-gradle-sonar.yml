@@ -33,11 +33,17 @@ on:
         required: false
         default: ubuntu-latest
         type: string
+      timeout-minutes:
+        description: The maximum number of minutes to let a job run before GitHub automatically cancels it.
+        required: false
+        default: 10
+        type: number
 
 jobs:
   sonar:
     name: Sonar
     runs-on: ${{ inputs.operating-system }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.owner.login == 'Jaronline') && github.actor != 'dependabot[bot]'
     steps:
       - name: Checkout repository
