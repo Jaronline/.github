@@ -9,6 +9,10 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'jaronline/.github@main'
     '.github/workflows/reusable-gradle-assemble.yml': []
+    '.github/workflows/reusable-gradle-changelog-tag.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'jaronline/.github@main'
+        - 'jaronline/actions@main'
     '.github/workflows/reusable-gradle-check.yml': []
     '.github/workflows/reusable-gradle-github-release.yml':
         - 'actions/checkout@v7.0.1'
@@ -66,12 +70,17 @@ dependencies:
         repo_id: 743626948
     'jaronline/.github@main':
         ref: 'main'
-        commit: 'sha1-a736c211017893ae97d38a0dad320c8dfc75b567'
+        commit: 'sha1-46ff132f38a4e51d633c87442e9633c662eff91c'
         owner_id: 102665500
         repo_id: 479295239
         uses:
             - 'actions/setup-java@v6'
             - 'gradle/actions@v6'
+    'jaronline/actions@main':
+        ref: 'main'
+        commit: 'sha1-5bd54380460e3c9b91077fddefd2fdea6ec8d64c'
+        owner_id: 102665500
+        repo_id: 1434686479
     'sonarsource/sonarqube-auth-action@v1.2.0':
         ref: 'v1.2.0'
         commit: 'sha1-b372e2c2930aadfcc4f4399446da1e12772709ad'
