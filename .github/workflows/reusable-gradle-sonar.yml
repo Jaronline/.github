@@ -39,6 +39,10 @@ on:
         default: 10
         type: number
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   sonar:
     name: Sonar

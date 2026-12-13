@@ -58,6 +58,9 @@ on:
         description: The key to use for signing publications
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   run-job:
     name: Run Gradle job
