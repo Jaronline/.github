@@ -70,7 +70,7 @@ dependencies:
         repo_id: 743626948
     'jaronline/.github@main':
         ref: 'main'
-        commit: 'sha1-46ff132f38a4e51d633c87442e9633c662eff91c'
+        commit: 'sha1-e7fcfe7fe1a97b66d6232e3a1d54b79b3d95dd3c'
         owner_id: 102665500
         repo_id: 479295239
         uses:

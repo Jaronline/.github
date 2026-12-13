@@ -107,21 +107,19 @@ jobs:
           GITHUB_EMAIL: ${{ secrets.GITHUB_EMAIL }}
       - name: Determine Gradle executable
         id: gradle_exec
-        run: |
-          echo exec="${{ env.GRADLE_EXEC }}" >> "$GITHUB_OUTPUT"
-        env:
-          GRADLE_EXEC: ${{ inputs.gradle-version == 'wrapper' && './gradlew' || 'gradle' }}
+        uses: Jaronline/.github/actions/gradle-executable@main
+        with:
+          gradle-version: ${{ inputs.gradle-version }}
       - name: Determine version & tag
         id: next_version
         run: |
           version="$FORCED_VERSION"
           if [ -z "$version" ]; then
-            version="$(${{ env.GRADLE_EXEC }} :properties --property=version -q | grep -Po '(?<=version: ).*')"
+            version="$(${{ steps.gradle_exec.outputs.executable }} :properties --property=version -q | grep -Po '(?<=version: ).*')"
           fi
           echo version="$version" >> "$GITHUB_OUTPUT"
           echo tag="v$version" >> "$GITHUB_OUTPUT"
         env:
-          GRADLE_EXEC: ${{ steps.gradle_exec.outputs.exec }}
           FORCED_VERSION: ${{ inputs.version }}
       - name: Check tag existence
         run: |
@@ -141,9 +139,7 @@ jobs:
           echo is_prerelease="${{ (steps.semver.outputs.major == '0' || steps.semver.outputs.prerelease != '') && 'true' || 'false' }}" >> "$GITHUB_OUTPUT"
       - name: Patch changelog
         run: |
-          ${{ env.GRADLE_EXEC }} :patchChangelog -Pversion=${{ steps.next_version.outputs.version }}
-        env:
-          GRADLE_EXEC: ${{ steps.gradle_exec.outputs.exec }}
+          ${{ steps.gradle_exec.outputs.executable }} :patchChangelog -Pversion=${{ steps.next_version.outputs.version }}
       - name: Check changes in CHANGELOG.md
         run: |
           if git diff --exit-code CHANGELOG.md >/dev/null 2>&1; then
@@ -154,9 +150,7 @@ jobs:
       - name: Update README
         if: inputs.update-readme
         run: |
-          ${{ env.GRADLE_EXEC }} :updateReadme -Pversion=${{ steps.next_version.outputs.version }}
-        env:
-          GRADLE_EXEC: ${{ steps.gradle_exec.outputs.exec }}
+          ${{ steps.gradle_exec.outputs.executable }} :updateReadme -Pversion=${{ steps.next_version.outputs.version }}
       - name: Commit release files
         run: |
           git add CHANGELOG.md README.md

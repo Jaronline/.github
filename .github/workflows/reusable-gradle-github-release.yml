@@ -75,12 +75,13 @@ jobs:
           java-version: ${{ inputs.java-version }}
           java-distribution: ${{ inputs.java-distribution }}
           gradle-version: ${{ inputs.gradle-version }}
+      - name: Determine Gradle executable
+        id: gradle_exec
+        uses: Jaronline/.github/actions/gradle-executable@main
+        with:
+          gradle-version: ${{ inputs.gradle-version }}
       - name: Get release notes
-        if: inputs.gradle-version == 'wrapper'
-        run: ./gradlew ${{ inputs.release-notes-task }}
-      - name: Get release notes
-        if: inputs.gradle-version != 'wrapper'
-        run: gradle ${{ inputs.release-notes-task }}
+        run: ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.release-notes-task }}
       - name: Create prerelease
         if: inputs.prerelease == 'true'
         run: gh release create ${{ inputs.release-tag }} --latest --notes-file release-notes.md --verify-tag --prerelease

@@ -60,6 +60,11 @@ jobs:
           java-version: ${{ inputs.java-version }}
           java-distribution: ${{ inputs.java-distribution }}
           gradle-version: ${{ inputs.gradle-version }}
+      - name: Determine Gradle executable
+        id: gradle_exec
+        uses: Jaronline/.github/actions/gradle-executable@main
+        with:
+          gradle-version: ${{ inputs.gradle-version }}
       - name: Cache SonarQube packages
         uses: actions/cache@v6.1.0
         with:
@@ -69,8 +74,4 @@ jobs:
       - uses: SonarSource/sonarqube-auth-action@v1.2.0
         id: auth
       - name: Run analysis
-        if: inputs.gradle-version == 'wrapper'
-        run: ./gradlew ${{ inputs.coverage-report-tasks }} sonar ${{ inputs.sonar-options }}
-      - name: Run analysis
-        if: inputs.gradle-version != 'wrapper'
-        run: gradle ${{ inputs.coverage-report-tasks }} sonar ${{ inputs.sonar-options }}
+        run: ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.coverage-report-tasks }} sonar ${{ inputs.sonar-options }}
