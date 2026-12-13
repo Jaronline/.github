@@ -28,6 +28,11 @@ on:
         required: false
         default: 10
         type: number
+      fetch-depth:
+        description: Number of commits to fetch. 0 indicates all history for all branches and tags.
+        required: false
+        default: 1
+        type: number
 
 jobs:
   check:
@@ -39,4 +44,5 @@ jobs:
       gradle-version: ${{ inputs.gradle-version }}
       operating-system: ${{ inputs.operating-system }}
       timeout-minutes: ${{ inputs.timeout-minutes }}
+      fetch-depth: ${{ inputs.fetch-depth }}
       task-names: check -x test
