@@ -38,6 +38,11 @@ on:
         required: false
         default: 10
         type: number
+      fetch-depth:
+        description: Number of commits to fetch. 0 indicates all history for all branches and tags.
+        required: false
+        default: 1
+        type: number
       task-names:
         description: The names of the gradle tasks to run (including options and flags)
         required: true
@@ -61,6 +66,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: ${{ inputs.fetch-depth }}
       - name: Setup Gradle
         uses: Jaronline/.github/actions/setup-gradle@main
         with:
