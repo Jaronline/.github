@@ -1,0 +1,95 @@
+name: Publish to Jaronline Maven
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        description: 'The version of Java to use (e.g., "25", "21", "17").'
+        required: false
+        default: '25'
+        type: string
+      java-distribution:
+        description: 'The distribution of Java to use (e.g., "temurin", "zulu").'
+        required: false
+        default: 'temurin'
+        type: string
+      gradle-version:
+        description: 'The version of Gradle to set up (e.g., "7.5", "wrapper").'
+        required: false
+        default: 'wrapper'
+        type: string
+      operating-system:
+        description: The operating system to use (default `ubuntu-latest`)
+        required: false
+        default: ubuntu-latest
+        type: string
+      timeout-minutes:
+        description: The maximum number of minutes to let a job run before GitHub automatically cancels it.
+        required: false
+        default: 60
+        type: number
+      publish-task:
+        description: The task name to use for publishing
+        required: false
+        default: 'publishAllPublicationsToJaronlineRepository'
+        type: string
+      gradle-options:
+        description: Additional gradle options to use
+        required: false
+        default: ''
+        type: string
+    secrets:
+      JARONLINE_MAVEN_USERNAME:
+        description: The username to use to authenticate to Jaronline Maven
+        required: true
+      JARONLINE_MAVEN_PASSWORD:
+        description: The password to use to authenticate to Jaronline Maven
+        required: true
+      SIGNING_KEY_ID:
+        description: The key ID to use for signing publications
+        required: true
+      SIGNING_PASSWORD:
+        description: The password to use for signing publications
+        required: true
+      SIGNING_KEY:
+        description: The key to use for signing publications
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ${{ inputs.operating-system }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+      - name: Setup Gradle
+        uses: Jaronline/.github/actions/setup-gradle@main
+        with:
+          java-version: ${{ inputs.java-version }}
+          java-distribution: ${{ inputs.java-distribution }}
+          gradle-version: ${{ inputs.gradle-version }}
+      - name: Publish
+        if: inputs.gradle-version == 'wrapper'
+        run: ./gradlew ${{ inputs.publish-task }} --no-configuration-cache ${{ inputs.gradle-options }}
+        env:
+          ORG_GRADLE_PROJECT_jaronlineUsername: ${{ secrets.JARONLINE_MAVEN_USERNAME }}
+          ORG_GRADLE_PROJECT_jaronlinePassword: ${{ secrets.JARONLINE_MAVEN_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+      - name: Publish
+        if: inputs.gradle-version != 'wrapper'
+        run: gradle ${{ inputs.publish-task }} --no-configuration-cache ${{ inputs.gradle-options }}
+        env:
+          ORG_GRADLE_PROJECT_jaronlineUsername: ${{ secrets.JARONLINE_MAVEN_USERNAME }}
+          ORG_GRADLE_PROJECT_jaronlinePassword: ${{ secrets.JARONLINE_MAVEN_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
