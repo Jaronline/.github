@@ -28,6 +28,11 @@ on:
         required: false
         default: 60
         type: number
+      project-path:
+        description: The Gradle project path to release
+        required: false
+        default: ':'
+        type: string
       publish-task:
         description: The task name to use for publishing
         required: false
@@ -81,7 +86,7 @@ jobs:
         with:
           gradle-version: ${{ inputs.gradle-version }}
       - name: Publish
-        run: ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.publish-task }} --no-configuration-cache ${{ inputs.gradle-options }}
+        run: ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.project-path }}${{ inputs.publish-task }} --no-configuration-cache ${{ inputs.gradle-options }}
         env:
           ORG_GRADLE_PROJECT_jaronlineUsername: ${{ secrets.JARONLINE_MAVEN_USERNAME }}
           ORG_GRADLE_PROJECT_jaronlinePassword: ${{ secrets.JARONLINE_MAVEN_PASSWORD }}

@@ -28,6 +28,11 @@ on:
         required: false
         default: 60
         type: number
+      project-path:
+        description: The Gradle project path to release
+        required: false
+        default: ':'
+        type: string
       release-version:
         description: The version to release
         required: true
@@ -39,7 +44,7 @@ on:
       release-notes-task:
         description: The Gradle task to use to generate the release notes file
         required: false
-        default: ':getChangelog --no-header --no-empty-sections --project-version=${{ inputs.release-version }} --output-file=release-notes.md'
+        default: 'getChangelog --no-header --no-empty-sections --project-version=${{ inputs.release-version }} --output-file=release-notes.md'
         type: string
       release-notes-file:
         description: The name of the release notes file to use
@@ -81,7 +86,7 @@ jobs:
         with:
           gradle-version: ${{ inputs.gradle-version }}
       - name: Get release notes
-        run: ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.release-notes-task }}
+        run: ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.project-path }}${{ inputs.release-notes-task }}
       - name: Create release
         run: gh release create ${{ inputs.release-tag }} --latest --notes-file release-notes.md --verify-tag ${{ env.EXTRA_RELEASE_OPTIONS }}
         env:
