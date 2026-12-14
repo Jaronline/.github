@@ -28,6 +28,26 @@ on:
         required: false
         default: 60
         type: number
+      working-directory:
+        description: Using the working-directory keyword, you can specify the working directory of where to run the command.
+        required: false
+        default: '.'
+        type: string
+      project-path:
+        description: The Gradle project path to release
+        required: false
+        default: ':'
+        type: string
+      tag-prefix:
+        description: The tag prefix to use (defaults to 'v')
+        required: false
+        default: 'v'
+        type: string
+      commit-scope:
+        description: The commit scope to use
+        required: false
+        default: ''
+        type: string
       version:
         description: The version to use (defaults to the next calculated version)
         required: false
@@ -115,10 +135,10 @@ jobs:
         run: |
           version="$FORCED_VERSION"
           if [ -z "$version" ]; then
-            version="$(${{ steps.gradle_exec.outputs.executable }} :properties --property=version -q | grep -Po '(?<=version: ).*')"
+            version="$(${{ steps.gradle_exec.outputs.executable }} ${{ inputs.project-path }}properties --property=version -q | grep -Po '(?<=version: ).*')"
           fi
           echo version="$version" >> "$GITHUB_OUTPUT"
-          echo tag="v$version" >> "$GITHUB_OUTPUT"
+          echo tag="${{ inputs.tag-prefix }}$version" >> "$GITHUB_OUTPUT"
         env:
           FORCED_VERSION: ${{ inputs.version }}
       - name: Check tag existence
@@ -139,7 +159,7 @@ jobs:
           echo is_prerelease="${{ (steps.semver.outputs.major == '0' || steps.semver.outputs.prerelease != '') && 'true' || 'false' }}" >> "$GITHUB_OUTPUT"
       - name: Patch changelog
         run: |
-          ${{ steps.gradle_exec.outputs.executable }} :patchChangelog -Pversion=${{ steps.next_version.outputs.version }}
+          ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.project-path }}patchChangelog -Pversion=${{ steps.next_version.outputs.version }}
       - name: Check changes in CHANGELOG.md
         run: |
           if git diff --exit-code CHANGELOG.md >/dev/null 2>&1; then
@@ -147,16 +167,18 @@ jobs:
             exit 1
           fi
           exit 0
+        working-directory: ${{ inputs.working-directory }}
       - name: Update README
         if: inputs.update-readme
         run: |
-          ${{ steps.gradle_exec.outputs.executable }} :updateReadme -Pversion=${{ steps.next_version.outputs.version }}
+          ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.project-path }}updateReadme -Pversion=${{ steps.next_version.outputs.version }}
       - name: Commit release files
         run: |
           git add CHANGELOG.md README.md
-          git commit -m "chore: release ${{ steps.next_version.outputs.tag }}"
+          git commit -m "chore${{ inputs.commit-scope }}: release ${{ steps.next_version.outputs.tag }}"
           git pull --rebase origin main
           git push origin main
+        working-directory: ${{ inputs.working-directory }}
       - name: Create tag
         run: |
           git tag -s -m "${{ steps.next_version.outputs.tag }}" ${{ steps.next_version.outputs.tag }}
