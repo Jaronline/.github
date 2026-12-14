@@ -77,17 +77,13 @@ jobs:
           java-version: ${{ inputs.java-version }}
           java-distribution: ${{ inputs.java-distribution }}
           gradle-version: ${{ inputs.gradle-version }}
+      - name: Determine Gradle executable
+        id: gradle_exec
+        uses: Jaronline/.github/actions/gradle-executable@main
+        with:
+          gradle-version: ${{ inputs.gradle-version }}
       - name: Publish
-        if: inputs.gradle-version == 'wrapper'
-        run: ./gradlew ${{ inputs.project-path }}${{ inputs.publish-task }} --no-configuration-cache ${{ inputs.gradle-options }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
-      - name: Publish
-        if: inputs.gradle-version != 'wrapper'
-        run: gradle ${{ inputs.project-path }}${{ inputs.publish-task }} --no-configuration-cache ${{ inputs.gradle-options }}
+        run: ${{ steps.gradle_exec.outputs.executable }} ${{ inputs.project-path }}${{ inputs.publish-task }} --no-configuration-cache ${{ inputs.gradle-options }}
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
